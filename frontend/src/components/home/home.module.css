@@ -1,0 +1,535 @@
+.page {
+  --header-bg: #4c4743;
+  --dropdown-bg: #242120;
+  --text-muted: #877d73;
+  --accent-soft: #ff8f28;
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: clip;
+  font-family: var(--font-mono);
+}
+
+/* Everything that scrolls sits above the fixed grid backdrop. */
+.content {
+  position: relative;
+  z-index: 1;
+}
+
+.accent {
+  color: var(--accent);
+}
+
+.accentSoft {
+  color: var(--accent-soft);
+}
+
+/* Header (scaled to 70% of the Figma size) */
+
+/* The header plate stays with the reader: it sticks to the top as the page scrolls. */
+.header {
+  position: sticky;
+  top: 16px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  width: min(1028px, calc(100% - 32px));
+  height: 45px;
+  margin: 32px auto 0;
+  padding: 0 9px 0 13px;
+  background: var(--header-bg);
+  border-radius: 34px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.logo,
+.navItem > a,
+.signinText {
+  display: block;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* The nav spans the whole plate in three columns, so the middle item («Ресурсы»)
+   sits on the centre line of the page, not of whatever space is left between the
+   logo and the buttons. The plate itself is centred on the page. */
+.nav {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 56px;
+  pointer-events: none;
+}
+
+.nav > * {
+  pointer-events: auto;
+}
+
+.nav > :first-child {
+  justify-self: end;
+}
+
+.nav > :last-child {
+  justify-self: start;
+}
+
+.navItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Top-level item: an accent line grows out from the middle under the hovered
+   item. Items with a menu carry a small chevron that hangs outside the text box,
+   so the words themselves stay where the grid centres them. */
+.navItem > a {
+  position: relative;
+  padding: 8px 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 16px;
+  letter-spacing: 0.01em;
+  transition: color 0.25s ease;
+}
+
+.navItem > a::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px;
+  scale: 0 1;
+  transition: scale 0.35s var(--ease-out);
+}
+
+.navItem:hover > a,
+.navItem:focus-within > a {
+  color: var(--text);
+}
+
+.navItem:hover > a::after,
+.navItem:focus-within > a::after {
+  scale: 1 1;
+}
+
+.chevron {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 6px);
+  width: 9px;
+  height: 6px;
+  margin-top: -3px;
+  color: var(--text-muted);
+  transition:
+    rotate 0.3s var(--ease-out),
+    color 0.25s ease;
+}
+
+.navItem:hover .chevron,
+.navItem:focus-within .chevron {
+  rotate: 180deg;
+  color: var(--accent);
+}
+
+.dropdown a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--dropdown-bg);
+  border-radius: inherit;
+  opacity: 0;
+  scale: 0.82;
+  transition:
+    opacity 0.25s ease,
+    scale 0.35s var(--ease-out);
+}
+
+/* The menu drops out of the plate: it fades, slides and unfolds from the top,
+   then its links follow one after another. */
+.dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  display: flex;
+  gap: 4px;
+  padding: 8px;
+  background: var(--dropdown-bg);
+  border-radius: 20px;
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -8px) scale(0.94);
+  transform-origin: 50% 0;
+  transition:
+    opacity 0.2s ease,
+    transform 0.3s var(--ease-out),
+    visibility 0s linear 0.3s;
+}
+
+/* Bridges the gap under the header so the pointer can reach the menu. */
+.dropdown::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 10px;
+}
+
+.navItem:hover .dropdown,
+.navItem:focus-within .dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0) scale(1);
+  transition:
+    opacity 0.25s ease,
+    transform 0.4s var(--ease-out),
+    visibility 0s;
+}
+
+.dropdown a {
+  position: relative;
+  z-index: 0;
+  padding: 10px 16px;
+  border-radius: 12px;
+  opacity: 0;
+  translate: 0 -6px;
+  transition:
+    color 0.25s ease,
+    opacity 0.2s ease,
+    translate 0.3s var(--ease-out);
+}
+
+/* Inside the dark menu the plate is the header's own colour. */
+.dropdown a::before {
+  background: var(--header-bg);
+}
+
+.navItem:hover .dropdown a,
+.navItem:focus-within .dropdown a {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    color 0.25s ease,
+    opacity 0.3s ease 0.08s,
+    translate 0.4s var(--ease-out) 0.08s;
+}
+
+.navItem:hover .dropdown a:nth-child(2),
+.navItem:focus-within .dropdown a:nth-child(2) {
+  transition-delay: 0s, 0.16s, 0.16s;
+}
+
+.dropdown a:hover,
+.dropdown a:focus-visible {
+  color: var(--accent);
+}
+
+.dropdown a:hover::before,
+.dropdown a:focus-visible::before {
+  opacity: 1;
+  scale: 1;
+}
+
+.dropdownStacked {
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+}
+
+/* Without motion the menu and its links only fade. */
+@media (prefers-reduced-motion: reduce) {
+  .dropdown,
+  .navItem:hover .dropdown,
+  .navItem:focus-within .dropdown {
+    transform: translate(-50%, 0);
+  }
+  .dropdown a,
+  .dropdown a::before {
+    translate: none;
+    scale: 1;
+  }
+}
+
+.auth {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  height: 100%;
+  margin-left: auto;
+}
+
+/* Log In: an outlined capsule the same height as the Sign In pill beside it, so
+   the two sit on one line. */
+.login {
+  display: flex;
+  align-items: center;
+  height: 27px;
+  padding: 0 13px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.login:hover,
+.login:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Sign In: the orange circle flows under the label, the arrow fades out */
+
+.signin {
+  --icon-w: 29px;
+  --gap: 6px;
+  --pad: 10px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 27px;
+  padding: 0 calc(var(--icon-w) + var(--gap)) 0 var(--pad);
+  color: var(--accent);
+  isolation: isolate;
+}
+
+.signinBg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: var(--icon-w);
+  height: 100%;
+  background: var(--accent);
+  border-radius: 14px;
+  transition: width 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.signinText {
+  transition: color 0.3s ease, transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.signinArrow {
+  position: absolute;
+  top: 50%;
+  right: calc((var(--icon-w) - 11px) / 2);
+  width: 11px;
+  height: 13px;
+  transform: translateY(-50%) rotate(180deg);
+  transition: opacity 0.2s ease, transform 0.3s ease;
+}
+
+.signin:hover .signinBg,
+.signin:focus-visible .signinBg {
+  width: 100%;
+}
+
+.signin:hover .signinText,
+.signin:focus-visible .signinText {
+  color: var(--text);
+  /* re-centre the label inside the expanded pill */
+  transform: translateX(calc((var(--icon-w) + var(--gap) - var(--pad)) / 2));
+}
+
+.signin:hover .signinArrow,
+.signin:focus-visible .signinArrow {
+  opacity: 0;
+  transform: translate(6px, -50%) rotate(180deg) scale(0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signinBg,
+  .signinText,
+  .signinArrow {
+    transition: none;
+  }
+}
+
+/* Hero: exactly one screen, so the first scroll lands on the section below */
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* Viewport minus the header plate and its top margin */
+  min-height: calc(100dvh - 77px);
+  padding: 40px 16px 96px;
+  text-align: center;
+}
+
+/* Each hero element drifts up into place on load, one after the other. */
+.title,
+.cta,
+.subtitle {
+  animation: hero-in 0.8s var(--ease-out) both;
+}
+
+.title {
+  position: relative;
+  margin: 0;
+  /* 70% of the Figma size */
+  font-size: 90px;
+  font-weight: 400;
+  line-height: 103px;
+}
+
+/* Empty inline-block: its box lands on the baseline, which the duck walks from. */
+.titleProbe {
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+
+/* The duck that walks along the letters. Hidden between walks; its route is
+   played with the Web Animations API from HeroTitle. */
+.titleDuck {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cta {
+  display: grid;
+  place-items: center;
+  /* 65% of the Figma size */
+  width: 227px;
+  height: 66px;
+  margin-top: 60px;
+  padding-top: 5px;
+  background: var(--accent);
+  border-radius: 44px;
+  /* Khula, the Figma face, has no Cyrillic — Raleway is the loaded font that does. */
+  font-family: var(--font-text);
+  font-size: 31px;
+  animation-delay: 0.15s;
+  transition:
+    filter 0.15s,
+    scale 0.25s var(--ease-out),
+    box-shadow 0.3s ease;
+}
+
+.cta:hover {
+  scale: 1.04;
+  filter: brightness(1.08);
+  box-shadow: 0 10px 40px rgba(255, 122, 0, 0.35);
+}
+
+.cta:active {
+  scale: 0.98;
+}
+
+.subtitle {
+  max-width: 936px;
+  margin: 28px 0 0;
+  color: var(--text-muted);
+  font-size: 22px;
+  animation-delay: 0.3s;
+}
+
+/* Sits at the bottom of the first screen and invites the scroll, clear of the
+   pixel ground and the ducks walking along it. */
+
+.scrollHint {
+  position: absolute;
+  bottom: 88px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  /* Centring goes on `transform` so the `translate` animation below stays free. */
+  transform: translateX(-50%);
+  animation: hero-in 0.8s var(--ease-out) 0.8s both;
+}
+
+.scrollArrow {
+  width: 8px;
+  height: 8px;
+  border-right: 1px solid var(--text-muted);
+  border-bottom: 1px solid var(--text-muted);
+  rotate: 45deg;
+  animation: scroll-nudge 1.8s ease-in-out infinite;
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    translate: 0 26px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* The hint is already shifted by -50%, so its own keyframes keep that offset. */
+@keyframes scroll-nudge {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 5px;
+  }
+}
+
+/* Narrow screens */
+
+@media (max-width: 1080px) {
+  .nav {
+    gap: 36px;
+  }
+}
+
+@media (max-width: 960px) {
+  .nav {
+    display: none;
+  }
+  .auth {
+    margin-left: auto;
+  }
+  .title {
+    font-size: 56px;
+    line-height: 1.15;
+  }
+  .subtitle {
+    font-size: 14px;
+  }
+  .cta {
+    width: 169px;
+    height: 49px;
+    margin-top: 56px;
+    padding-top: 4px;
+    font-size: 23px;
+  }
+  .scrollHint {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title,
+  .cta,
+  .subtitle,
+  .scrollHint,
+  .scrollArrow {
+    animation: none;
+  }
+}
